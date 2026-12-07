@@ -2,13 +2,13 @@
   "name": "kopia-desk",
   "version": "4.0.5",
   "description": "Kiopia Desk v4: copias de seguridad incrementales para Windows, con copia verificada y copias cifradas con contraseña",
-  "homepage": "https://github.com/Pachanga12/Kiopia-Desk#readme",
+  "homepage": "https://github.com/Pachanga12/Kiopia-Desk-Copy#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Pachanga12/Kiopia-Desk.git"
+    "url": "https://github.com/Pachanga12/Kiopia-Desk-Copy.git"
   },
   "bugs": {
-    "url": "https://github.com/Pachanga12/Kiopia-Desk/issues"
+    "url": "https://github.com/Pachanga12/Kiopia-Desk-Copy/issues"
   },
   "main": "main.js",
   "scripts": {

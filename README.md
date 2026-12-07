@@ -1,6 +1,6 @@
 # Kiopia Desk v4
 
-[![CI](https://github.com/Pachanga12/Kiopia-Desk/actions/workflows/ci.yml/badge.svg)](https://github.com/Pachanga12/Kiopia-Desk/actions/workflows/ci.yml)
+[![CI](https://github.com/Pachanga12/Kiopia-Desk-Copy/actions/workflows/ci.yml/badge.svg)](https://github.com/Pachanga12/Kiopia-Desk-Copy/actions/workflows/ci.yml)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/Electron-43-47848F?logo=electron&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-176-brightgreen?logo=nodedotjs&logoColor=white)
@@ -16,7 +16,7 @@ Kiopia Desk es un proyecto independiente. No tiene relación con [Kopia](https:/
 
 ## Descargar
 
-La [publicación V4.0.5](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.5) incluye el [instalador para Windows](https://github.com/Pachanga12/Kiopia-Desk/releases/download/v4.0.5/Kiopia.Desk.v4.Setup.4.0.5.exe), la [versión portable](https://github.com/Pachanga12/Kiopia-Desk/releases/download/v4.0.5/KiopiaDesk-Portable.exe) y sus [sumas SHA-256](https://github.com/Pachanga12/Kiopia-Desk/releases/download/v4.0.5/SHA256SUMS.txt).
+La [publicación V4.0.5](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.5) incluye el [instalador para Windows](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/download/v4.0.5/Kiopia.Desk.v4.Setup.4.0.5.exe), la [versión portable](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/download/v4.0.5/KiopiaDesk-Portable.exe) y sus [sumas SHA-256](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/download/v4.0.5/SHA256SUMS.txt).
 
 - El instalador **no está firmado**: Windows SmartScreen puede mostrar "Windows protegió su PC". Pulsa **Más información → Ejecutar de todas formas**.
 - **Instalar** es un asistente en español: bienvenida, licencia (hay que marcar **"Acepto los términos de la licencia"** para seguir; se muestra la traducción al español y el original en inglés) y final con **"Abrir Kiopia Desk ahora"** y **"Crear acceso directo en el escritorio"** (marcadas). Se instala solo para tu usuario, sin pedir permiso de administrador.
@@ -24,7 +24,7 @@ La [publicación V4.0.5](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/
 - Nada de la app pide permiso de administrador, tampoco cifrar las copias.
 - Para más detalle técnico del código, ver [docs/arquitectura.md](docs/arquitectura.md).
 - Para ver los cambios, la compatibilidad y dónde recuperar cada edición, consulta el [historial de versiones](docs/historial-versiones.md).
-- Página del producto: **https://pachanga12.github.io/Kiopia-Desk/** (código en [web/](web/index.html): HTML, CSS y JS sin compilar; se publica sola con GitHub Pages cada vez que cambia, ver `.github/workflows/pages.yml`).
+- Página del producto: **https://pachanga12.github.io/Kiopia-Desk-Copy/** (código en [web/](web/index.html): HTML, CSS y JS sin compilar; se publica sola con GitHub Pages cada vez que cambia, ver `.github/workflows/pages.yml`).
 
 ---
 
