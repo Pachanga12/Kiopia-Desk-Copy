@@ -15,7 +15,7 @@ o, sin ella, con el programa que queda en el propio disco.
 ## Mapa del proyecto
 
 ```
-Kopia_Desk_Beta_1/
+Kiopia-Desk/
 ├── main.js                    ← Proceso principal de Electron: único que toca disco y sistema
 ├── preload.js                 ← Puente seguro: lista exacta de lo que la interfaz puede pedir
 ├── package.json               ← Nombre, versión, scripts y configuración del instalador
