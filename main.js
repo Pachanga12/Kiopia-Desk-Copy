@@ -10,6 +10,7 @@ const {
   DEFAULT_EXCLUDES,
   safeName,
   safePath,
+  assertNoPathRedirect,
   isInside,
   atomicWriteFileSync,
   readJsonWithFallback,
@@ -22,6 +23,7 @@ const {
   quickHashFile,
   copyFileVerified,
   restoreFileVerified,
+  restoreDestination,
   writeVersionAtomic,
   ContentIndex,
   copyOneTask,
@@ -41,7 +43,6 @@ const {
   ensureDir,
   runTasks,
   pickRestoreConcurrency,
-  finishJournal,
   peekJournals,
   checkJournals,
   restoreEncryptedVerified,
@@ -523,6 +524,7 @@ function insideAny(set, p) {
 
 function assertSourcePath(p) {
   if (!insideAny(allowed.sources, p)) throw new Error("Ruta de origen no autorizada: " + p);
+  assertNoPathRedirect(p);
 }
 
 function backupRootOf(destKey) {
@@ -531,7 +533,10 @@ function backupRootOf(destKey) {
 
 function assertInsideBackup(p) {
   for (const key of allowed.destRoots) {
-    if (isInside(backupRootOf(key), p)) return;
+    if (isInside(backupRootOf(key), p)) {
+      assertNoPathRedirect(p);
+      return;
+    }
   }
   throw new Error("Ruta fuera del backup: " + p);
 }
@@ -547,7 +552,7 @@ function assertBackupRelative(destKey, relativeDest, subdir) {
   if (!subdir && isInside(path.join(backupRootOf(destKey), METADATA_DIR), target)) {
     throw new Error("Destino dentro de los metadatos del backup: " + relativeDest);
   }
-  return target;
+  return assertNoPathRedirect(target);
 }
 
 // La primera lista de discos se pide al arrancar, en paralelo con la ventana
@@ -667,7 +672,7 @@ ipcMain.handle("fs:quick-hash", (_event, filePath, size) => {
 });
 
 function metadataDir(destRoot) {
-  return path.join(destRoot, BACKUP_ROOT, METADATA_DIR);
+  return assertNoPathRedirect(path.join(destRoot, BACKUP_ROOT, METADATA_DIR));
 }
 
 // --- Backup cifrado (v3) ----------------------------------------------------
@@ -812,12 +817,13 @@ ipcMain.handle("manifest:load", async (_event, destRoot, sourceName) => {
   return loadManifestWithFallback(key, sourceName, await destCryptoKey(key));
 });
 
-ipcMain.handle("manifest:save", async (_event, destRoot, sourceName, manifest) => {
+ipcMain.handle("manifest:save", async (_event, destRoot, sourceName, manifest, destVolumeId) => {
   const key = await assertDestRoot(destRoot);
   if (typeof manifest !== "object" || manifest === null || Array.isArray(manifest)) {
     throw new Error("Manifiesto con formato inválido.");
   }
   const masterKey = await destCryptoKey(key);
+  await assertDestVolumeUnchanged(key, destVolumeId);
   if (masterKey) {
     almacen.saveManifest(key, masterKey, sourceName, manifest);
     await hideFolder(metadataDir(key));
@@ -905,13 +911,15 @@ function journalDir(destRoot) {
 
 // Peek: sólo informa si hay un backup interrumpido, sin tocar archivos. La
 // limpieza real (journal:check) se dispara cuando el usuario la confirma.
-ipcMain.handle("journal:peek", async (_event, destRoot) => {
+ipcMain.handle("journal:peek", async (_event, destRoot, volumeId) => {
   const key = await assertDestRoot(destRoot);
+  await assertDestVolumeUnchanged(key, volumeId);
   return peekJournals(journalDir(key), key);
 });
 
-ipcMain.handle("journal:check", async (_event, destRoot) => {
+ipcMain.handle("journal:check", async (_event, destRoot, volumeId) => {
   const key = await assertDestRoot(destRoot);
+  await assertDestVolumeUnchanged(key, volumeId);
   return checkJournals(journalDir(key), key);
 });
 
@@ -1114,7 +1122,6 @@ ipcMain.handle("backup:copy-files", async (event, tasks, options = {}) => {
   // ni intentarlo).
   if (journalPath && !destinationGone) {
     checkJournals(journalDir(destKey), destKey);
-    finishJournal(journalPath);
   }
 
   return {
@@ -1181,8 +1188,13 @@ ipcMain.handle("backup:copy-versions", async (event, tasks, options = {}) => {
   const writableTasks = [];
   let skipped = 0;
   for (const task of validTasks) {
-    if (fs.existsSync(task.srcPath)) writableTasks.push(task);
-    else skipped++;
+    try {
+      await fs.promises.stat(task.srcPath);
+      writableTasks.push(task);
+    } catch (error) {
+      if (error.code === "ENOENT") skipped++;
+      else errors.push({ file: String(task.relativeDest), error: error.message });
+    }
   }
 
   const journalPath = startJournal(
@@ -1243,7 +1255,6 @@ ipcMain.handle("backup:copy-versions", async (event, tasks, options = {}) => {
     }
     if (journalPath) {
       checkJournals(journalDir(destKey), destKey);
-      finishJournal(journalPath);
     }
   }
 
@@ -1412,6 +1423,29 @@ ipcMain.handle("restore:scan", async (event, backupDrive, sourceName, localFolde
   return { missing, lostFromBackup, totalChecked: total, warning };
 });
 
+ipcMain.handle("restore:confirm", async (_event, files, targetDir) => {
+  if (!Array.isArray(files) || !insideAny(allowed.restoreTargets, targetDir)) {
+    throw new Error("Destino de restauración no autorizado.");
+  }
+  const reserved = new Set();
+  let existing = 0;
+  for (const file of files) {
+    if (!restoreDestination(targetDir, file.path, "skip", reserved)) existing++;
+  }
+  const buttons = existing ? ["Omitir existentes", "Conservar ambos", "Reemplazar", "Cancelar"] : ["Restaurar", "Cancelar"];
+  const { response } = await dialog.showMessageBox(mainWindow, {
+    type: existing ? "warning" : "question",
+    title: "Confirmar restauración",
+    message: "Restaurar " + files.length + " archivo(s)",
+    detail: "Destino: " + targetDir + (existing ? "\n" + existing + " archivo(s) ya existen en el destino o coinciden en la selección." : ""),
+    buttons,
+    defaultId: 0,
+    cancelId: buttons.length - 1,
+    noLink: true,
+  });
+  return existing ? ["skip", "keep", "replace"][response] ?? null : response === 0 ? "skip" : null;
+});
+
 ipcMain.handle("restore:copy-files", async (event, files, targetDir, options = {}) => {
   if (!Array.isArray(files)) throw new Error("Lista de archivos no válida.");
   if (!insideAny(allowed.restoreTargets, targetDir)) {
@@ -1419,8 +1453,12 @@ ipcMain.handle("restore:copy-files", async (event, files, targetDir, options = {
   }
   const total = files.length;
   let copied = 0;
+  let skipped = 0;
+  let damaged = 0;
   const errors = [];
   const madeDirs = new Set();
+  const reserved = new Set();
+  const policy = options.policy === "replace" || options.policy === "keep" ? options.policy : "skip";
   const progress = progressSender(event, "restore", total);
   let bytesDone = 0;
 
@@ -1435,7 +1473,11 @@ ipcMain.handle("restore:copy-files", async (event, files, targetDir, options = {
   async function restoreOne(file) {
     try {
       assertInsideBackup(file.backupFullPath);
-      const dest = safePath(targetDir, file.path);
+      const dest = restoreDestination(targetDir, file.path, policy, reserved);
+      if (!dest) {
+        skipped++;
+        return;
+      }
       const masterKey = await keyFor(file.backupFullPath);
       await ensureDir(path.dirname(dest), madeDirs);
       // Misma copia verificada que el backup, más el chequeo contra el hash
@@ -1447,9 +1489,11 @@ ipcMain.handle("restore:copy-files", async (event, files, targetDir, options = {
       }
       copied++;
       bytesDone += Number(file.size) || 0;
-      progress(copied, file.path, bytesDone);
     } catch (err) {
+      if (err.code === "BACKUP_CORRUPTED" || err.code === "CRYPTO_TAMPERED") damaged++;
       errors.push({ file: String(file && file.path), error: describeCopyError(err, String(file && file.path)) });
+    } finally {
+      progress(copied + skipped + errors.length, String(file && file.path), bytesDone);
     }
   }
 
@@ -1461,7 +1505,7 @@ ipcMain.handle("restore:copy-files", async (event, files, targetDir, options = {
   const run = await runTasks(files, restoreOne, { concurrency, shouldStop: () => isCancelled(options.opId) });
   progress.flush();
 
-  return { copied, errors, concurrency, stopped: run.stopped };
+  return { copied, skipped, damaged, errors, concurrency, stopped: run.stopped };
 });
 
 ipcMain.handle("restore:list-sources", async (_event, backupDrive) => {
