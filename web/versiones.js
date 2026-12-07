@@ -264,4 +264,17 @@ window.KD_VERSIONES = [
       "Kiopia avisa si la copia quedó incompleta y espera a que termine la actualización de discos antes de escanear."
     ]
   }
+,
+  {
+    "v": "V4.0.6",
+    "nombre": "Recuperación del catálogo",
+    "fecha": "07-12-2026",
+    "tipo": "App de escritorio · Electron 43",
+    "resumen": "Recupera el catálogo anterior si el principal falta o no se puede leer.",
+    "puntos": [
+      "Restaurar lista los orígenes que conservan un catálogo anterior, con y sin cifrado.",
+      "Kiopia avisa al usar el catálogo de respaldo y omite el origen en el escaneo cuando ambos registros son ilegibles.",
+      "La versión se distribuye desde Kiopia-Desk-Copy."
+    ]
+  }
 ];
