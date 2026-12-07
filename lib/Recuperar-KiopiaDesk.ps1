@@ -255,14 +255,16 @@ function Get-KdCatalog([byte[]]$MasterKey, [string]$BackupRoot) {
   $fuentes = New-Object System.Collections.ArrayList
   $avisos = New-Object System.Collections.ArrayList
   if ([System.IO.Directory]::Exists($dir)) {
-    foreach ($f in [System.IO.Directory]::GetFiles($dir, '*.kdc')) {
-      if ($f.EndsWith('.prev.kdc')) { continue }
+    $catalogos = [System.IO.Directory]::GetFiles($dir, '*.kdc') |
+      ForEach-Object { $_ -replace '\.prev\.kdc$', '.kdc' } |
+      Sort-Object -Unique
+    foreach ($f in $catalogos) {
       $m = $null
       foreach ($p in @($f, ($f -replace '\.kdc$', '.prev.kdc'))) {
         if (-not [System.IO.File]::Exists($p)) { continue }
         try {
           $m = Unprotect-KdJsonDict $MasterKey $p
-          if ($p -ne $f) { [void]$avisos.Add("El registro de '$((Get-KdField $m 'fuente'))' estaba dañado: se usó su copia anterior.") }
+          if ($p -ne $f) { [void]$avisos.Add("El registro de '$((Get-KdField $m 'fuente'))' no está disponible: se usó su copia anterior.") }
           break
         } catch { }
       }
