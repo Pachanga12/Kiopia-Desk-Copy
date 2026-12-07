@@ -12,21 +12,21 @@ Kiopia Desk comenzó como una herramienta web para copiar carpetas y evolucionó
 | V0.4 | 28 jun 2026 | Cambia la carpeta de destino a `KopiaDesk` y muestra si el manifiesto se leyó del disco o del historial local. | Código local. |
 | V0.6 | 29 jun 2026 | Migra a Electron 35 con diálogos nativos, progreso de escaneo y datos internos en `.kopia-data`. Usa `KopiaDesk_Backup`. | Archivo local, con instalador reconstruido. |
 | V0.7 | 30 jun 2026 | Mejora la presentación del progreso, los contadores y el registro. | Archivo local, con instalador reconstruido. |
-| V1.0 | 1–2 jul 2026 | Beta en Electron 43. Separa el núcleo, incorpora CI y facilita la selección y exclusión de carpetas. | [V1.0.0 en Beta 1](https://github.com/Pachanga12/Kopia_Desk_Beta_1/releases/tag/v1.0.0) |
+| V1.0 | 1–2 jul 2026 | Beta en Electron 43. Separa el núcleo, incorpora CI y facilita la selección y exclusión de carpetas. | [V1.0.0 en Beta 1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v1.0.0) |
 | V0.5 | 10 jul 2026 | Variante web posterior. Usa `Kopia_Desk` y recurre al historial local si el manifiesto del disco está dañado. | Código local. |
-| V2.0 | 27 sep 2026 | Copia por archivo a un temporal, verifica el SHA-256 y solo entonces reemplaza el respaldo previo. Añade controles de BitLocker. | [V2.0.0 en Beta 1](https://github.com/Pachanga12/Kopia_Desk_Beta_1/releases/tag/v2.0.0) |
-| V2.1 | 27 sep 2026 | Reintenta archivos bloqueados temporalmente y limita la app a una instancia. | [V2.1.0 en Beta 1](https://github.com/Pachanga12/Kopia_Desk_Beta_1/releases/tag/v2.1.0) |
-| V2.2 | 27 sep 2026 | Refuerza el diario de operaciones, el índice incremental, la identificación del disco y la verificación al restaurar. | [V2.2.0 en Beta 1](https://github.com/Pachanga12/Kopia_Desk_Beta_1/releases/tag/v2.2.0) |
-| V2.3 | 27 sep 2026 | Publica la etapa V2.2 con numeración V2.3.0. La historia de funcionamiento atribuye los cambios principalmente a la versión y a los enlaces del proyecto. | [V2.3.0](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v2.3.0) |
-| V2.4 | 29 sep 2026 | Estima el tiempo, permite detener la copia, amplía exclusiones e incorpora optimizaciones de copia y escaneo. | [V2.4.0](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v2.4.0) |
-| V3.0 | 30 sep 2026 | Añade cifrado con contraseña del contenido y los nombres, clave de recuperación y herramientas para abrir el respaldo desde la USB. | [V3.0.0](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v3.0.0) y variante local. |
-| V3.0.1 | 30 sep 2026 | Permite desbloquear la copia cifrada desde Comparar y Restaurar. | [V3.0.1](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v3.0.1) |
-| V4.0 | 30 sep 2026 | Renombra el producto y los archivos de recuperación en la USB. Conserva la configuración de la app al actualizar. | [V4.0.0](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.0) |
-| V4.0.1 | 30 sep 2026 | Corrige los botones del disco cuando coinciden con la actualización de su estado tras una copia. | [V4.0.1](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.1) |
-| V4.0.2 | 1 oct 2026 | Coloca la tarjeta del tutorial antes de mostrarla para evitar el parpadeo. | [V4.0.2](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.2) |
-| V4.0.3 | 1 oct 2026 | Muestra el avance al copiar la portable a la USB y avisa una vez si se desconecta durante la operación. También añade Misión y visión a la web. | [V4.0.3](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.3) |
-| V4.0.4 | 30 nov 2026 | Guía la recuperación después de una interrupción y permite omitir, conservar ambos o reemplazar al restaurar. | [V4.0.4](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.4) |
-| V4.0.5 | 7 dic 2026 | Protege el respaldo existente si falla el versionado, conserva los archivos eliminados en Restaurar y avisa de copias incompletas. | [V4.0.5](https://github.com/Pachanga12/Kiopia-Desk/releases/tag/v4.0.5) |
+| V2.0 | 27 sep 2026 | Copia por archivo a un temporal, verifica el SHA-256 y solo entonces reemplaza el respaldo previo. Añade controles de BitLocker. | [V2.0.0 en Beta 1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v2.0.0) |
+| V2.1 | 27 sep 2026 | Reintenta archivos bloqueados temporalmente y limita la app a una instancia. | [V2.1.0 en Beta 1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v2.1.0) |
+| V2.2 | 27 sep 2026 | Refuerza el diario de operaciones, el índice incremental, la identificación del disco y la verificación al restaurar. | [V2.2.0 en Beta 1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v2.2.0) |
+| V2.3 | 27 sep 2026 | Publica la etapa V2.2 con numeración V2.3.0. La historia de funcionamiento atribuye los cambios principalmente a la versión y a los enlaces del proyecto. | [V2.3.0](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v2.3.0) |
+| V2.4 | 29 sep 2026 | Estima el tiempo, permite detener la copia, amplía exclusiones e incorpora optimizaciones de copia y escaneo. | [V2.4.0](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v2.4.0) |
+| V3.0 | 30 sep 2026 | Añade cifrado con contraseña del contenido y los nombres, clave de recuperación y herramientas para abrir el respaldo desde la USB. | [V3.0.0](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v3.0.0) y variante local. |
+| V3.0.1 | 30 sep 2026 | Permite desbloquear la copia cifrada desde Comparar y Restaurar. | [V3.0.1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v3.0.1) |
+| V4.0 | 30 sep 2026 | Renombra el producto y los archivos de recuperación en la USB. Conserva la configuración de la app al actualizar. | [V4.0.0](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.0) |
+| V4.0.1 | 30 sep 2026 | Corrige los botones del disco cuando coinciden con la actualización de su estado tras una copia. | [V4.0.1](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.1) |
+| V4.0.2 | 1 oct 2026 | Coloca la tarjeta del tutorial antes de mostrarla para evitar el parpadeo. | [V4.0.2](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.2) |
+| V4.0.3 | 1 oct 2026 | Muestra el avance al copiar la portable a la USB y avisa una vez si se desconecta durante la operación. También añade Misión y visión a la web. | [V4.0.3](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.3) |
+| V4.0.4 | 30 nov 2026 | Guía la recuperación después de una interrupción y permite omitir, conservar ambos o reemplazar al restaurar. | [V4.0.4](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.4) |
+| V4.0.5 | 7 dic 2026 | Protege el respaldo existente si falla el versionado, conserva los archivos eliminados en Restaurar y avisa de copias incompletas. | [V4.0.5](https://github.com/Pachanga12/Kiopia-Desk-Copy/releases/tag/v4.0.5) |
 
 ## Qué cambia al copiar y recuperar
 
