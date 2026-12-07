@@ -120,6 +120,13 @@ test("manifiestos cifrados: ida y vuelta, lista de carpetas, y el .prev rescata 
   assert.equal(r.source, "fallback");
   assert.deepEqual(Object.keys(r.manifest), ["a.jpg"], "la versión anterior");
   assert.deepEqual(almacen.listSources(dest, crypto.randomBytes(32)), [], "con otra clave no se lee nada");
+  fs.unlinkSync(fp);
+  assert.equal(almacen.loadManifest(dest, mk, "Fotos").source, "fallback");
+  assert.deepEqual(Object.keys(almacen.loadManifest(dest, mk, "Fotos").manifest), ["a.jpg"]);
+  assert.deepEqual(almacen.listSources(dest, mk), ["Documentos: año/2025", "Fotos"]);
+  fs.writeFileSync(fp.replace(/\.kdc$/, ".prev.kdc"), Buffer.from("dañado"));
+  assert.equal(almacen.loadManifest(dest, mk, "Fotos").source, "corrupt");
+  assert.deepEqual(almacen.listSources(dest, mk), ["Documentos: año/2025"]);
 });
 
 test("informes cifrados: el resumen del último backup los lee con la clave", (t) => {

@@ -2256,6 +2256,7 @@ async function scanAll() {
           const loaded = await window.kopiaAPI.loadManifest(state.destination.root, source.name);
           previous = loaded.manifest;
           if (loaded.warning) log("Atención: " + loaded.warning);
+          if (loaded.source === "corrupt") continue;
         }
 
         const scan = await window.kopiaAPI.scanDirectory(source.path, excludePatterns, state.excludePaths);
@@ -3242,7 +3243,8 @@ function renderFullRestoreRow(sourceName) {
 
   async function loadTree() {
     if (tree) return tree;
-    const files = await window.kopiaAPI.restoreFullList(state.destination.root, sourceName);
+    const { files, warning } = await window.kopiaAPI.restoreFullList(state.destination.root, sourceName);
+    if (warning) log("Atención: " + warning);
     tree = buildFolderTree(sourceName, files);
     selected = allFolderPaths(tree);
     return tree;

@@ -18,6 +18,7 @@ const {
   assertNoPathRedirect,
   atomicWriteFileSync,
   readJsonWithFallback,
+  catalogFileNames,
   compileExcludePatterns,
   createScanReport,
   scanDirectoryRecursive,
@@ -141,6 +142,22 @@ test("problema 4: readJsonWithFallback usa el .prev.json si el principal está t
   assert.equal(result.source, "fallback");
   assert.deepEqual(result.data, { "a.txt": { size: 3 } });
   assert.ok(result.error);
+});
+
+test("catálogo sin cifrar: recupera y lista la copia anterior cuando falta el principal", (t) => {
+  const [dir] = tempDirs(t, 1);
+  const main = path.join(dir, "Fotos.json");
+  const previous = path.join(dir, "Fotos.prev.json");
+  fs.writeFileSync(previous, JSON.stringify({ "foto.jpg": { size: 5 } }));
+  assert.deepEqual(catalogFileNames(fs.readdirSync(dir), ".json"), ["Fotos.json"]);
+  assert.equal(readJsonWithFallback(main, previous).source, "fallback");
+  assert.equal(readJsonWithFallback(main, previous, 1).source, "corrupt");
+  fs.writeFileSync(main, JSON.stringify({ "foto-nueva.jpg": { size: 5 } }));
+  assert.deepEqual(catalogFileNames(fs.readdirSync(dir), ".json"), ["Fotos.json"]);
+  assert.equal(readJsonWithFallback(main, previous).source, "main");
+  fs.unlinkSync(main);
+  fs.writeFileSync(previous, "{");
+  assert.equal(readJsonWithFallback(main, previous).source, "corrupt");
 });
 
 test("readJsonWithFallback informa 'corrupt' si ninguno se puede leer y 'none' si no existe", (t) => {

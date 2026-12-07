@@ -14,6 +14,7 @@ const {
   isInside,
   atomicWriteFileSync,
   readJsonWithFallback,
+  catalogFileNames,
   compileExcludePatterns,
   compileExcludes,
   summarizeLastBackup,
@@ -797,19 +798,18 @@ function loadManifestWithFallback(destRoot, sourceName, masterKey = null) {
     result = { data: r.manifest, source: r.source };
   } else {
     const fp = manifestFilePath(destRoot, sourceName);
-    result = readJsonWithFallback(fp, prevManifestPath(fp));
+    result = readJsonWithFallback(fp, prevManifestPath(fp), 50 * 1024 * 1024);
   }
   let warning = null;
   if (result.source === "fallback") {
     warning =
-      "El registro de '" + sourceName + "' estaba dañado; se usó la copia anterior (.prev.json). " +
+      "El registro principal de '" + sourceName + "' no está disponible. Se usó la copia anterior. " +
       "Los cambios del último backup pueden volver a aparecer como pendientes.";
   } else if (result.source === "corrupt") {
     warning =
-      "El registro de '" + sourceName + "' está dañado y no hay copia anterior utilizable. " +
-      "Todo aparecerá como nuevo y se perdió el registro de eliminados.";
+      "El registro de '" + sourceName + "' no se puede leer y no hay una copia anterior utilizable. Se omitió esa carpeta para proteger el respaldo.";
   }
-  return { manifest: result.data, warning };
+  return { manifest: result.data, warning, source: result.source };
 }
 
 ipcMain.handle("manifest:load", async (_event, destRoot, sourceName) => {
@@ -1333,22 +1333,10 @@ ipcMain.handle("log:save", async (_event, destRoot, sourceName, report) => {
 });
 
 function readManifestForRestore(destKey, sourceName, masterKey = null) {
-  if (masterKey) {
-    const { manifest, warning } = loadManifestWithFallback(destKey, sourceName, masterKey);
-    if (!Object.keys(manifest).length) {
-      throw new Error(warning || "No se encontró manifiesto de backup para: " + sourceName);
-    }
-    return { manifest, warning };
+  const { manifest, warning, source } = loadManifestWithFallback(destKey, sourceName, masterKey);
+  if (source === "none" || source === "corrupt") {
+    throw new Error(warning || "No se encontró manifiesto de backup para: " + sourceName);
   }
-  const manifestPath = manifestFilePath(destKey, sourceName);
-  if (!fs.existsSync(manifestPath)) {
-    throw new Error("No se encontró manifiesto de backup para: " + sourceName);
-  }
-  if (fs.statSync(manifestPath).size > 50 * 1024 * 1024) {
-    throw new Error("El manifiesto es demasiado grande (posible corrupción).");
-  }
-  const { manifest, warning } = loadManifestWithFallback(destKey, sourceName);
-  if (warning && !Object.keys(manifest).length) throw new Error(warning);
   return { manifest, warning };
 }
 
@@ -1514,10 +1502,7 @@ ipcMain.handle("restore:list-sources", async (_event, backupDrive) => {
   if (masterKey) return almacen.listSources(key, masterKey);
   const mDir = manifestDir(key);
   if (!fs.existsSync(mDir)) return [];
-  return fs
-    .readdirSync(mDir)
-    .filter((f) => f.endsWith(".json") && !f.endsWith(".prev.json"))
-    .map((f) => f.replace(/\.json$/, ""));
+  return catalogFileNames(fs.readdirSync(mDir), ".json").map((file) => file.slice(0, -5));
 });
 
 // Lista TODO el contenido de una carpeta del backup (no sólo lo que falte
@@ -1527,7 +1512,7 @@ ipcMain.handle("restore:list-sources", async (_event, backupDrive) => {
 ipcMain.handle("restore:full-list", async (_event, backupDrive, sourceName) => {
   const key = await assertDestRoot(backupDrive);
   const masterKey = await destCryptoKey(key);
-  const { manifest } = readManifestForRestore(key, sourceName, masterKey);
+  const { manifest, warning } = readManifestForRestore(key, sourceName, masterKey);
   const locate = backupFileLocator(key, sourceName, masterKey);
   const result = [];
   for (const [relativePath, fileInfo] of Object.entries(manifest)) {
@@ -1543,7 +1528,7 @@ ipcMain.handle("restore:full-list", async (_event, backupDrive, sourceName) => {
     }
     result.push({ ...fileInfo, path: relativePath, backupFullPath });
   }
-  return result;
+  return { files: result, warning };
 });
 
 function settingsPath() {
